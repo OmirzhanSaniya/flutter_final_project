@@ -1,0 +1,6 @@
+{
+  "ENV": "local",
+  "COUNTRIES_HOST": "restcountries.com",
+  "TRIPS_HOST": "TODO.mockapi.io",
+  "TRIPS_PATH": "/api/v1"
+}
