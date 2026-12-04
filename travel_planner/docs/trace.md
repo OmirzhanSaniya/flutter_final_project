@@ -19,7 +19,7 @@ type 'String' is not a subtype of type 'num' in type cast                     <-
 **Why #0 is the right place to throw and the wrong place to fix:** `Country.fromJson`
 is where the broken contract becomes visible, but a server's mistake must not crash
 the app. The fix belongs one level down the path: `HttpCountryRepository` catches the
-`TypeError` and throws `BadResponseException('countries /v3.1/…: …')` (R15), and the
+`TypeError` and throws `BadResponseException('countries /names.common: …: …')` (R15), and the
 screen shows the generic error. The test that proves it:
 `test/features/countries/http_country_repository_test.dart` → "a broken field ->
 BadResponseException naming the resource".

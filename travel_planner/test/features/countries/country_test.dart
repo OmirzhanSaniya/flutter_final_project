@@ -19,6 +19,17 @@ void main() {
     expect(c.flag.alt, isNotNull);
   });
 
+  test('the PRIMARY capital wins, not the first in the list', () {
+    expect(Country.fromJson(json()).capital, 'Astana'); // Almaty is first
+  });
+
+  test('an empty flag description becomes null alt text', () {
+    final c = Country.fromJson(
+      json()..['flag'] = {'url_png': 'x.png', 'description': ''},
+    );
+    expect(c.flag.alt, isNull);
+  });
+
   test('toJson round-trips', () {
     final c = Country.fromJson(json());
     final again = Country.fromJson(c.toJson());
@@ -35,7 +46,7 @@ void main() {
   test('no capital and no currencies are allowed', () {
     final c = Country.fromJson(
       json()
-        ..remove('capital')
+        ..remove('capitals')
         ..remove('currencies'),
     );
     expect(c.capital, isNull);
