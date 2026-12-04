@@ -5,30 +5,33 @@ import 'countries_result.dart';
 import 'country.dart';
 import 'country_repository.dart';
 
-// The real catalogue: restcountries.com + the file cache.
+// The real catalogue: REST Countries v5 + the file cache.
+//   https://api.restcountries.com/countries/v5
+// Every answer is wrapped: {"data": {"objects": [...], "meta": {...}}}.
 class HttpCountryRepository implements CountryRepository {
   HttpCountryRepository(this._api, this._cache);
 
-  final ApiClient _api;
+  final ApiClient _api; // host + basePath /countries/v5 + the API key
   final CountriesCache _cache;
 
-  static const _fields = {'fields': Country.fields};
+  /// The free plan returns at most 100 countries per request.
+  static const pageSize = 100;
 
   @override
   Future<CountriesResult> search({String query = '', String? region}) async {
     final q = query.trim();
-    final path = q.isNotEmpty
-        ? '/v3.1/name/$q'
+    // F4: the search goes to the API's own query (substring, any case).
+    final (path, params) = q.isNotEmpty
+        ? ('/names.common', {'q': q})
         : region != null
-        ? '/v3.1/region/$region'
-        : '/v3.1/all';
+        ? ('', {'region': region}) // a filter on the list
+        : ('', <String, String>{}); // everything
     try {
-      final fresh = await _fetchList(path);
+      final fresh = await _fetchAll(path, params);
       await _cache.save(fresh);
       return (items: fresh, fromCache: false);
     } on NotFoundException {
-      // REST Countries answers 404 when no name matches: that is an
-      // empty result, not an error.
+      // No match is an empty result, not an error.
       return (items: const <Country>[], fromCache: false);
     } on NoConnectionException {
       final saved = await _cache.load();
@@ -37,15 +40,44 @@ class HttpCountryRepository implements CountryRepository {
     }
   }
 
-  Future<List<Country>> _fetchList(String path) async {
-    final json = await _api.get(_api.uri(path, _fields));
+  // Pages of 100 until the server says there is no more (about 250
+  // countries = 3 requests for "all", 1 for a search or a region).
+  Future<List<Country>> _fetchAll(
+    String path,
+    Map<String, String> params,
+  ) async {
+    final all = <Country>[];
+    for (var offset = 0; ; offset += pageSize) {
+      final page = await _fetchPage(path, {
+        ...params,
+        'limit': '$pageSize',
+        'offset': '$offset',
+      });
+      all.addAll(page.items);
+      if (!page.more || page.items.isEmpty) break;
+    }
+    // A sorted COPY; the server's list is never sorted in place.
+    return [...all]..sort((a, b) => a.name.common.compareTo(b.name.common));
+  }
+
+  Future<({List<Country> items, bool more})> _fetchPage(
+    String path,
+    Map<String, String> params,
+  ) async {
+    final json = await _api.get(
+      _api.uri(path, {...params, 'response_fields': Country.fields}),
+    );
     try {
-      final list = [
-        for (final item in json as List<dynamic>)
-          Country.fromJson(item as Map<String, dynamic>),
-      ];
-      // A sorted COPY; the server's list is never sorted in place.
-      return [...list]..sort((a, b) => a.name.common.compareTo(b.name.common));
+      final data =
+          (json as Map<String, dynamic>)['data'] as Map<String, dynamic>;
+      final meta = data['meta'] as Map<String, dynamic>?;
+      return (
+        items: [
+          for (final item in data['objects'] as List<dynamic>)
+            Country.fromJson(item as Map<String, dynamic>),
+        ],
+        more: meta?['more'] == true,
+      );
     } on TypeError catch (e) {
       // R15: the resource and the field are in the message.
       throw BadResponseException('countries $path: $e');
@@ -54,13 +86,9 @@ class HttpCountryRepository implements CountryRepository {
 
   @override
   Future<Country> getByCode(String code) async {
-    final json = await _api.get(_api.uri('/v3.1/alpha/$code', _fields));
-    try {
-      // With ?fields= the API answers an object; without, a list of one.
-      final map = json is List ? json.first : json;
-      return Country.fromJson(map as Map<String, dynamic>);
-    } on TypeError catch (e) {
-      throw BadResponseException('countries/$code: $e');
-    }
+    final page = await _fetchPage('/codes.alpha_3/$code', {});
+    // v5 answers a list of one, never a bare object.
+    if (page.items.isEmpty) throw const NotFoundException();
+    return page.items.first;
   }
 }

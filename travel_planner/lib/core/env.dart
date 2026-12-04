@@ -2,10 +2,19 @@
 //   flutter run --dart-define=USE_FAKES=true
 //   flutter run --dart-define-from-file=env/local.json
 abstract final class Env {
+  /// REST Countries v5 (v3.1 at restcountries.com was switched off).
   static const countriesHost = String.fromEnvironment(
     'COUNTRIES_HOST',
-    defaultValue: 'restcountries.com',
+    defaultValue: 'api.restcountries.com',
   );
+  static const countriesPath = String.fromEnvironment(
+    'COUNTRIES_PATH',
+    defaultValue: '/countries/v5',
+  );
+
+  /// The REST Countries API key — from env/*.json, never in git
+  /// history in a public repository (see README).
+  static const countriesKey = String.fromEnvironment('COUNTRIES_KEY');
 
   /// The CRUD backend for trips, e.g. a MockAPI project:
   /// `https://ID.mockapi.io/api/v1`  ->  host + path.

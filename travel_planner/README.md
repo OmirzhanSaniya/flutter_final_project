@@ -12,12 +12,15 @@ while travelling, how much of the budget is left.
 
 ## Run it
 
+The catalogue needs a free REST Countries key. Put it in `env/key.json` (ignored by git):
+`{"COUNTRIES_KEY": "your key"}`. Without it the catalogue shows an error; fakes need no key.
+
 ```
 flutter pub get
 flutter run --dart-define=USE_FAKES=true                # no network needed (the defence mode)
-flutter run --dart-define-from-file=env/local.json      # real APIs, local environment
-flutter test                                            # 75 tests, offline, ~10 s
-flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/symbols --dart-define-from-file=env/prod.json
+flutter run --dart-define-from-file=env/local.json --dart-define-from-file=env/key.json   # real APIs
+flutter test                                            # 80 tests, offline, ~10 s
+flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/symbols --dart-define-from-file=env/prod.json --dart-define-from-file=env/key.json
 ```
 Release APK (arm64): see **Releases** → v1.1.0.
 
@@ -29,8 +32,8 @@ Release APK (arm64): see **Releases** → v1.1.0.
 - `main.dart` is the only composition root; `tool/check_layers.sh` proves the layers
 
 ## Data
-- Catalogue: REST Countries — `https://restcountries.com/v3.1`
-- Collection: MockAPI — `https://TODO.mockapi.io/api/v1` — `/trips`, `/expenses?tripId=`
+- Catalogue: REST Countries v5 — `https://api.restcountries.com/countries/v5` (API key, free plan 1000 requests/month)
+- Collection: MockAPI — `https://6b1011a5c997849d0c515801.mockapi.io/api/v1` — `/trips`, `/expenses?tripId=`
 
 ## Team
 
@@ -70,7 +73,7 @@ $ dart format .
 Formatted 90 files (0 changed)
 
 $ flutter test
-00:08 +75: All tests passed!
+00:08 +80: All tests passed!
 
 $ bash tool/check_layers.sh
 (nothing)

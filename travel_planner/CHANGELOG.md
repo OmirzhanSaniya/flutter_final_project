@@ -10,8 +10,9 @@ All notable changes. Format: [Keep a Changelog](https://keepachangelog.com).
 - A 401 from any request signs out, closes every screen and opens the login screen
   with "Your session has expired".
 - Two-column layout of the budget screen from 600 px.
-- PROPOSAL.md, docs/decisions.md, 31 new tests (75 in total).
+- PROPOSAL.md, docs/decisions.md, 36 new tests (80 in total).
 ### Changed
+- The catalogue moved to REST Countries v5 (v3.1 was switched off): API key, `data.objects`, paging by 100.
 - Tapping a trip opens its budget; editing the trip is the pencil on that screen.
 - 404 now says "This is gone" with "Go back"; any other 4xx shows its status.
 

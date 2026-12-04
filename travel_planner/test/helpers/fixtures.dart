@@ -1,23 +1,27 @@
-// A real-shaped answer of
-// GET https://restcountries.com/v3.1/name/kazakhstan?fields=name,cca3,capital,region,subregion,population,flags,currencies,languages,maps
+// One country as REST Countries v5 returns it inside data.objects,
+// with response_fields (the shape was taken from a live v5 answer).
 const kazakhstanJson = r'''
 {
-  "name": {
-    "common": "Kazakhstan",
-    "official": "Republic of Kazakhstan",
-    "nativeName": {"kaz": {"official": "Қазақстан Республикасы", "common": "Қазақстан"}}
-  },
-  "cca3": "KAZ",
-  "currencies": {"KZT": {"name": "Kazakhstani tenge", "symbol": "₸"}},
-  "capital": ["Astana"],
+  "names": {"common": "Kazakhstan", "official": "Republic of Kazakhstan"},
+  "codes": {"alpha_3": "KAZ"},
+  "capitals": [
+    {"name": "Almaty", "attributes": {"primary": false}},
+    {"name": "Astana", "attributes": {"primary": true}, "coordinates": {"lat": 51.16, "lng": 71.45}}
+  ],
   "region": "Asia",
   "subregion": "Central Asia",
-  "languages": {"kaz": "Kazakh", "rus": "Russian"},
-  "maps": {"googleMaps": "https://goo.gl/maps/8VohJGu7ShuzZYyeA", "openStreetMaps": "https://www.openstreetmap.org/relation/214665"},
   "population": 18754440,
-  "flags": {"png": "https://flagcdn.com/w320/kz.png", "svg": "https://flagcdn.com/kz.svg", "alt": "The flag of Kazakhstan has a turquoise field."}
+  "flag": {"url_png": "https://flags.restcountries.com/v5/w640/kz.png", "description": "The flag of Kazakhstan has a turquoise field."},
+  "currencies": [{"code": "KZT", "name": "Kazakhstani tenge", "symbol": "₸"}],
+  "languages": [{"iso639_3": "kaz", "name": "Kazakh", "native_name": "Қазақ тілі"}, {"iso639_3": "rus", "name": "Russian", "native_name": "Русский"}],
+  "links": {"google_maps": "https://goo.gl/maps/8VohJGu7ShuzZYyeA"}
 }
 ''';
+
+/// The v5 envelope: {"data": {"objects": [...], "meta": {...}}}.
+String v5Page(List<String> objects, {bool more = false}) =>
+    '{"data": {"objects": [${objects.join(',')}], '
+    '"meta": {"total": ${objects.length}, "more": $more}}}';
 
 // A trip as MockAPI returns it.
 const tripJson = r'''

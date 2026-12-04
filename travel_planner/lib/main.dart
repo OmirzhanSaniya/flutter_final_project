@@ -49,10 +49,13 @@ Future<void> main() async {
   final CountryRepository countries = Env.useFakes
       ? FakeCountryRepository()
       : HttpCountryRepository(
+          // The catalogue's own key, NOT the user's token. A 401 here
+          // means a bad key, not an expired session: no sign-out.
           ApiClient.real(
             host: Env.countriesHost,
+            basePath: Env.countriesPath,
             store: store,
-            onUnauthorized: onUnauthorized,
+            apiKey: Env.countriesKey,
           ),
           CountriesCache(),
         );

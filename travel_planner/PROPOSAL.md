@@ -28,8 +28,8 @@ country, plans the trip and sees, while travelling, how much of the budget is le
 | About | version, build mode, environment, hosts | — |
 
 **Data**
-- Catalogue: REST Countries — `https://restcountries.com/v3.1` (public, read-only, `/name/{q}` search).
-- Collection: MockAPI.io — `https://TODO.mockapi.io/api/v1`, resources `trips` and `expenses`.
+- Catalogue: REST Countries v5 — `https://api.restcountries.com/countries/v5` (API key, read-only, `/names.common?q=` search).
+- Collection: MockAPI.io — `https://6b1011a5c997849d0c515801.mockapi.io/api/v1`, resources `trips` and `expenses`.
 - `Trip(id, countryCode, countryName, startDate, endDate, budget, rating, status, notes?)`
 - `Expense(id, tripId, title, amount, category, date, note?)`
 - `Country(code, name{common, official}, region, subregion?, capital?, population, flag{png, alt?}, currencies[], languages[], mapsUrl?)` — nested and nullable fields.

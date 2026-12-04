@@ -1,6 +1,6 @@
 # TEAM
 
-**Working alone.** The project is done by one person: Saniya (TODO: full name, GitHub login).
+**Working alone.** The project is done by one person: Saniya Omirzhan (GitHub: OmirzhanSaniya).
 Every requirement still applies; the review rule (R2) is followed as: every change
 goes through a pull request from a `feature/<name>` branch, read once more and merged
 by me. (TODO: confirm with the instructor that this is accepted.)
@@ -20,8 +20,8 @@ by me. (TODO: confirm with the instructor that this is accepted.)
 
 ## Backend
 
-- Catalogue: **REST Countries** — `https://restcountries.com/v3.1` (public, read-only).
-- Collection: **MockAPI.io** — `https://TODO.mockapi.io/api/v1`, resources `trips` and
+- Catalogue: **REST Countries v5** — `https://api.restcountries.com/countries/v5` (API key, read-only).
+- Collection: **MockAPI.io** — `https://6b1011a5c997849d0c515801.mockapi.io/api/v1`, resources `trips` and
   `expenses` (GET / POST / PUT / DELETE, real 404s; `expenses?tripId=` filters).
 
 ## Workflow
