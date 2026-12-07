@@ -55,3 +55,6 @@ env/*.local.json
 # symbols are per build, archived next to the APK, not in git
 releases/
 build/symbols/
+
+# REST Countries API key (never commit)
+env/key.json

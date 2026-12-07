@@ -18,6 +18,7 @@ class ApiClient {
     this.basePath = '',
     required this.store,
     this.onUnauthorized,
+    this.apiKey,
   });
 
   /// The real network client. Lives here so main.dart needs no http.
@@ -26,12 +27,14 @@ class ApiClient {
     String basePath = '',
     required SecureStore store,
     VoidCallback? onUnauthorized,
+    String? apiKey,
   }) : this(
          http.Client(),
          host: host,
          basePath: basePath,
          store: store,
          onUnauthorized: onUnauthorized,
+         apiKey: apiKey,
        );
 
   final http.Client _client; // injected: tests pass a MockClient
@@ -43,6 +46,11 @@ class ApiClient {
   /// main.dart passes "sign out and go to the login screen".
   final VoidCallback? onUnauthorized;
 
+  /// A public API's own key (REST Countries v5). When it is set, it goes
+  /// into Authorization INSTEAD of the user's token: our login token
+  /// means nothing to someone else's server and must not leak there.
+  final String? apiKey;
+
   static const timeout = Duration(seconds: 10); // one place (pool task 3)
 
   /// R5: addresses are built with Uri.https, never with '+'.
@@ -53,7 +61,10 @@ class ApiClient {
   Future<Map<String, String>> _headers({bool json = false}) async => {
     'Accept': 'application/json',
     if (json) 'Content-Type': 'application/json',
-    if (await store.readToken() case final t?) 'Authorization': 'Bearer $t',
+    if (apiKey case final k?)
+      'Authorization': 'Bearer $k'
+    else if (await store.readToken() case final t?)
+      'Authorization': 'Bearer $t',
   };
 
   Future<dynamic> get(Uri uri) async {
