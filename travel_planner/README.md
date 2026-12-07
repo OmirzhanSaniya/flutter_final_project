@@ -5,7 +5,7 @@ while travelling, how much of the budget is left.
 
 | Countries | Trip budget | My trips | Offline |
 |---|---|---|---|
-| ![countries](docs/countries.png) | ![budget](docs/budget.png) | ![trips](docs/trips.png) | ![offline](docs/offline.png) |
+| ![countries](docs/countries.jpg) | ![budget](docs/budget.jpg) | ![trips](docs/trips.jpg) | ![offline](docs/offline.jpg) |
 
 
 ## Run it
