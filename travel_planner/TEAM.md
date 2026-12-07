@@ -31,9 +31,7 @@ Branches `feature/<name>` → pull request → merge into `main`. Nothing is pus
 
 ## Contributions
 
-```
-TODO: paste `git shortlog -sn` on the day of the defence
-```
+4  OmirzhanSaniya
 
 ## Decisions
 
