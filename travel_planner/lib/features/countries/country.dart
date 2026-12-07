@@ -3,6 +3,7 @@ import 'country_name.dart';
 import 'currency.dart';
 
 // R13 / R14: immutable, const, copyWith, fromJson / toJson round-trip.
+// The JSON shape is REST Countries v5 (v3.1 was switched off in 2026).
 // Every `as` is a claim about the JSON; a broken one throws and the
 // repository turns it into BadResponseException (R15).
 class Country {
@@ -19,57 +20,86 @@ class Country {
     this.mapsUrl,
   });
 
-  final String code; // cca3, e.g. KAZ
-  final CountryName name; // nested
+  final String code; // codes.alpha_3, e.g. KAZ
+  final CountryName name; // names {common, official} — nested
   final String region;
   final String? subregion;
-  final String? capital; // the API sends a list; most have one
+  final String? capital; // the API sends a LIST of objects; we keep one
   final int population; // read as num, converted
-  final CountryFlag flag; // nested
-  final List<Currency> currencies;
-  final List<String> languages;
-  final String? mapsUrl; // maps.googleMaps, opened with url_launcher
+  final CountryFlag flag; // flag {url_png, description} — nested
+  final List<Currency> currencies; // a list of {code, name, symbol}
+  final List<String> languages; // a list of {name, ...} — we keep the names
+  final String? mapsUrl; // links.google_maps, opened with url_launcher
 
-  /// The fields we ask for: REST Countries allows at most 10 at a time.
+  /// REST Countries v5: ask only for what we show (response_fields).
+  /// A full v5 country is ~15 KB (translations, leaders...); this keeps
+  /// the list and the cache small.
   static const fields =
-      'name,cca3,capital,region,subregion,population,flags,currencies,languages,maps';
+      'names.common,names.official,codes.alpha_3,capitals,region,subregion,'
+      'population,flag.url_png,flag.description,currencies,languages,'
+      'links.google_maps';
 
   factory Country.fromJson(Map<String, dynamic> json) {
-    final capitals = json['capital'] as List<dynamic>?;
-    final currencies = json['currencies'] as Map<String, dynamic>?;
-    final languages = json['languages'] as Map<String, dynamic>?;
-    final maps = json['maps'] as Map<String, dynamic>?;
+    final codes = json['codes'] as Map<String, dynamic>;
+    final capitals = json['capitals'] as List<dynamic>?;
+    final currencies = json['currencies'] as List<dynamic>?;
+    final languages = json['languages'] as List<dynamic>?;
+    final links = json['links'] as Map<String, dynamic>?;
     return Country(
-      code: json['cca3'] as String,
-      name: CountryName.fromJson(json['name'] as Map<String, dynamic>),
+      code: codes['alpha_3'] as String,
+      name: CountryName.fromJson(json['names'] as Map<String, dynamic>),
       region: json['region'] as String,
-      subregion: json['subregion'] as String?,
-      capital: (capitals == null || capitals.isEmpty)
-          ? null
-          : capitals.first as String,
+      subregion: _blankToNull(json['subregion'] as String?),
+      capital: _primaryCapital(capitals),
       population: (json['population'] as num).toInt(),
-      flag: CountryFlag.fromJson(json['flags'] as Map<String, dynamic>),
+      flag: CountryFlag.fromJson(json['flag'] as Map<String, dynamic>),
       currencies: [
-        for (final e in (currencies ?? const {}).entries)
-          Currency.fromJson(e.key, e.value as Map<String, dynamic>),
+        for (final c in currencies ?? const [])
+          Currency.fromJson(c as Map<String, dynamic>),
       ],
-      languages: [for (final v in (languages ?? const {}).values) v as String],
-      mapsUrl: maps?['googleMaps'] as String?,
+      languages: [
+        for (final l in languages ?? const [])
+          (l as Map<String, dynamic>)['name'] as String,
+      ],
+      mapsUrl: links?['google_maps'] as String?,
     );
   }
 
-  // The same shape the server sent (so the cache can read it back).
+  /// "capitals": [{"name": "Ottawa", "attributes": {"primary": true}}]
+  /// The primary one, else the first, else null (some have none).
+  static String? _primaryCapital(List<dynamic>? capitals) {
+    if (capitals == null || capitals.isEmpty) return null;
+    final list = [for (final c in capitals) c as Map<String, dynamic>];
+    final primary = list.where((c) {
+      final attributes = c['attributes'] as Map<String, dynamic>?;
+      return attributes?['primary'] == true;
+    });
+    return (primary.isEmpty ? list.first : primary.first)['name'] as String;
+  }
+
+  static String? _blankToNull(String? s) => (s == null || s.isEmpty) ? null : s;
+
+  // The same shape the server sent (so the cache reads it back with
+  // the same fromJson).
   Map<String, dynamic> toJson() => {
-    'cca3': code,
-    'name': name.toJson(),
+    'codes': {'alpha_3': code},
+    'names': name.toJson(),
     'region': region,
     'subregion': subregion,
-    'capital': [?capital],
+    'capitals': [
+      if (capital case final c?)
+        {
+          'name': c,
+          'attributes': {'primary': true},
+        },
+    ],
     'population': population,
-    'flags': flag.toJson(),
-    'currencies': {for (final c in currencies) c.code: c.toJson()},
-    'languages': {for (final (i, l) in languages.indexed) 'l$i': l},
-    'maps': {'googleMaps': mapsUrl},
+    'flag': flag.toJson(),
+    'currencies': [for (final c in currencies) c.toJson()],
+    'languages': [
+      for (final l in languages) {'name': l},
+    ],
+    'links': {'google_maps': mapsUrl},
   };
 
   Country copyWith({String? capital, int? population}) => Country(

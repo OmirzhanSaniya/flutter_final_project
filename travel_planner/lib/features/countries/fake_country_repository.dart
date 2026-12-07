@@ -14,51 +14,74 @@ class FakeCountryRepository implements CountryRepository {
   /// Every query that reached the "server" — the debounce test reads it.
   final List<String> queries = [];
 
+  // The REST Countries v5 shape (only the fields we ask for).
   static const json = <Map<String, dynamic>>[
     {
-      'cca3': 'KAZ',
-      'name': {'common': 'Kazakhstan', 'official': 'Republic of Kazakhstan'},
-      'capital': ['Astana'],
+      'codes': {'alpha_3': 'KAZ'},
+      'names': {'common': 'Kazakhstan', 'official': 'Republic of Kazakhstan'},
+      'capitals': [
+        {
+          'name': 'Astana',
+          'attributes': {'primary': true},
+        },
+      ],
       'region': 'Asia',
       'subregion': 'Central Asia',
       'population': 20330104,
-      'flags': {
-        'png': 'https://flagcdn.com/w320/kz.png',
-        'alt': 'A sky-blue flag with a golden sun and an eagle.',
+      'flag': {
+        'url_png': 'https://flags.restcountries.com/v5/w640/kz.png',
+        'description': 'A sky-blue flag with a golden sun and an eagle.',
       },
-      'currencies': {
-        'KZT': {'name': 'Kazakhstani tenge', 'symbol': '₸'},
-      },
-      'languages': {'kaz': 'Kazakh', 'rus': 'Russian'},
-      'maps': {'googleMaps': 'https://goo.gl/maps/8VohJGu7ShuzZYyeA'},
+      'currencies': [
+        {'code': 'KZT', 'name': 'Kazakhstani tenge', 'symbol': '₸'},
+      ],
+      'languages': [
+        {'name': 'Kazakh'},
+        {'name': 'Russian'},
+      ],
+      'links': {'google_maps': 'https://goo.gl/maps/8VohJGu7ShuzZYyeA'},
     },
     {
-      'cca3': 'JPN',
-      'name': {'common': 'Japan', 'official': 'Japan'},
-      'capital': ['Tokyo'],
+      'codes': {'alpha_3': 'JPN'},
+      'names': {'common': 'Japan', 'official': 'Japan'},
+      'capitals': [
+        {
+          'name': 'Tokyo',
+          'attributes': {'primary': true},
+        },
+      ],
       'region': 'Asia',
       'subregion': 'Eastern Asia',
       'population': 123210000,
-      'flags': {'png': 'https://flagcdn.com/w320/jp.png'},
-      'currencies': {
-        'JPY': {'name': 'Japanese yen', 'symbol': '¥'},
-      },
-      'languages': {'jpn': 'Japanese'},
-      'maps': {'googleMaps': 'https://goo.gl/maps/NGTLSCSrA8bMrvnX9'},
+      'flag': {'url_png': 'https://flags.restcountries.com/v5/w640/jp.png'},
+      'currencies': [
+        {'code': 'JPY', 'name': 'Japanese yen', 'symbol': '¥'},
+      ],
+      'languages': [
+        {'name': 'Japanese'},
+      ],
+      'links': {'google_maps': 'https://goo.gl/maps/NGTLSCSrA8bMrvnX9'},
     },
     {
-      'cca3': 'ITA',
-      'name': {'common': 'Italy', 'official': 'Italian Republic'},
-      'capital': ['Rome'],
+      'codes': {'alpha_3': 'ITA'},
+      'names': {'common': 'Italy', 'official': 'Italian Republic'},
+      'capitals': [
+        {
+          'name': 'Rome',
+          'attributes': {'primary': true},
+        },
+      ],
       'region': 'Europe',
       'subregion': 'Southern Europe',
       'population': 58993475,
-      'flags': {'png': 'https://flagcdn.com/w320/it.png'},
-      'currencies': {
-        'EUR': {'name': 'Euro', 'symbol': '€'},
-      },
-      'languages': {'ita': 'Italian'},
-      'maps': {'googleMaps': 'https://goo.gl/maps/8M1K27TDj7StTRTq8'},
+      'flag': {'url_png': 'https://flags.restcountries.com/v5/w640/it.png'},
+      'currencies': [
+        {'code': 'EUR', 'name': 'Euro', 'symbol': '€'},
+      ],
+      'languages': [
+        {'name': 'Italian'},
+      ],
+      'links': {'google_maps': 'https://goo.gl/maps/8M1K27TDj7StTRTq8'},
     },
   ];
 

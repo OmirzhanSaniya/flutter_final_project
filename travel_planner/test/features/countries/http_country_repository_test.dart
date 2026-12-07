@@ -9,20 +9,64 @@ import '../../helpers/fixtures.dart';
 import '../../helpers/test_api.dart';
 
 void main() {
-  test('search asks the API by name, with fields', () async {
+  test('search asks v5 by name, with response_fields and a page', () async {
     late Uri asked;
     final repo = HttpCountryRepository(
       testApi((req) async {
         asked = req.url;
-        return jsonResponse('[$kazakhstanJson]', 200);
-      }),
+        return jsonResponse(v5Page([kazakhstanJson]), 200);
+      }, basePath: '/countries/v5'),
       CountriesCache(directory: tempDir()),
     );
     final result = await repo.search(query: 'kaz');
-    expect(asked.path, '/v3.1/name/kaz');
-    expect(asked.queryParameters['fields'], contains('cca3'));
+    expect(asked.path, '/countries/v5/names.common');
+    expect(asked.queryParameters['q'], 'kaz');
+    expect(asked.queryParameters['limit'], '100');
+    expect(asked.queryParameters['response_fields'], contains('codes.alpha_3'));
     expect(result.items.single.name.common, 'Kazakhstan');
     expect(result.fromCache, isFalse);
+  });
+
+  test('"all" follows meta.more: two pages, one sorted list', () async {
+    final offsets = <String>[];
+    final italy = kazakhstanJson
+        .replaceFirst('"KAZ"', '"ITA"')
+        .replaceFirst('"common": "Kazakhstan"', '"common": "Italy"');
+    final repo = HttpCountryRepository(
+      testApi((req) async {
+        final offset = req.url.queryParameters['offset']!; // always sent
+        offsets.add(offset);
+        return offset == '0'
+            ? jsonResponse(v5Page([kazakhstanJson], more: true), 200)
+            : jsonResponse(v5Page([italy]), 200);
+      }),
+      CountriesCache(directory: tempDir()),
+    );
+    final result = await repo.search();
+    expect(offsets, ['0', '100']);
+    expect(result.items.map((c) => c.code), ['ITA', 'KAZ']);
+  });
+
+  test('getByCode reads the one object out of data.objects', () async {
+    late Uri asked;
+    final repo = HttpCountryRepository(
+      testApi((req) async {
+        asked = req.url;
+        return jsonResponse(v5Page([kazakhstanJson]), 200);
+      }),
+      CountriesCache(directory: tempDir()),
+    );
+    final c = await repo.getByCode('KAZ');
+    expect(asked.path, '/codes.alpha_3/KAZ');
+    expect(c.capital, 'Astana');
+  });
+
+  test('getByCode with an empty objects list -> NotFound', () {
+    final repo = HttpCountryRepository(
+      testApi((_) async => jsonResponse(v5Page([]), 200)),
+      CountriesCache(directory: tempDir()),
+    );
+    expect(repo.getByCode('XXX'), throwsA(isA<NotFoundException>()));
   });
 
   test('404 on a name search is an empty list, not an error', () async {
@@ -37,7 +81,7 @@ void main() {
   test('offline with a cache -> the saved list, fromCache', () async {
     final cache = CountriesCache(directory: tempDir());
     await HttpCountryRepository(
-      testApi((_) async => jsonResponse('[$kazakhstanJson]', 200)),
+      testApi((_) async => jsonResponse(v5Page([kazakhstanJson]), 200)),
       cache,
     ).search();
     final offline = HttpCountryRepository(
@@ -63,7 +107,7 @@ void main() {
       '"population": "many"',
     );
     final repo = HttpCountryRepository(
-      testApi((_) async => jsonResponse('[$bad]', 200)),
+      testApi((_) async => jsonResponse(v5Page([bad]), 200)),
       CountriesCache(directory: tempDir()),
     );
     expect(

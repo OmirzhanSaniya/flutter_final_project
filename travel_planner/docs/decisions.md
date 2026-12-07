@@ -17,3 +17,4 @@ One line each: the decision — the alternative that was rejected — the owner.
 13. The token in secure storage, small settings in shared_preferences, lists in a file — rejected: everything in shared_preferences. — Saniya
 14. Settings and the token are read in `main()` before `runApp` — rejected: reading them in `initState` (a flash of the wrong theme and of the login screen). — Saniya
 15. Money is formatted by a 10-line function — rejected: adding the `intl` package for one format. — Saniya
+16. The catalogue uses REST Countries v5 with its own key (`COUNTRIES_KEY`, sent instead of the login token, never committed) — rejected: staying on v3.1, which was switched off. — Saniya
